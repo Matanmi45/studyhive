@@ -43,10 +43,7 @@ export const userSchema = new Schema(
       },
       default: "student",
     },
-    isAdmin: {
-      type: Boolean,
-      default: false,
-    },
+
      loginAttempts: {
       type: Number,
       default: 0,

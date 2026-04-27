@@ -10,7 +10,6 @@ export const downloadAccessSchema = new Schema(
 
     purchasedAt: { type: Date, default: Date.now },
 
-    downloadCount: { type: Number, default: 0 },
   },
   { timestamps: true }
 );

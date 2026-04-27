@@ -12,7 +12,7 @@ export interface JwtRefreshPayload {
   type: "access" | "refresh"
 }
 
-interface UserPayload {
+export interface UserPayload {
   userId: string;
   role: "student" | "instructor" | "admin";
 }
@@ -23,6 +23,13 @@ declare global {
       user?: UserPayload;
     }
   }
+}
+
+export interface createBook extends Request {
+  body: {
+    coverphoto?: Express.Multer.File[];
+    pdffile?: Express.Multer.File[];
+  };
 }
 
 export {};

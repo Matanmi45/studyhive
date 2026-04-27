@@ -1,4 +1,6 @@
 import  { Schema, model } from "mongoose";
+import { file } from "zod";
+import { fa } from "zod/locales";
 
 export const bookSchema = new Schema(
   {
@@ -10,11 +12,23 @@ export const bookSchema = new Schema(
 
     authors: [{ type: Schema.Types.ObjectId, ref: "AuthorProfile" }],
 
-    coverImage: String,
+    coverImage: {
+      photoUrl: { type: String, required: true },
+      publicId: { type: String, required: true },
+      thumbnailUrl: { type: String, required: false },
+      blurDataUrl: { type: String, required: false },
+    },
+
+    pdfFile: {
+      fileUrl: { type: String, required: true },
+      publicId: { type: String, required: true },
+      fileSize: { type: Number, required: true },
+      
+    },
 
     language: String,
 
-    categories: [String],
+    categories: String,
     tags: [String],
 
     // 👇 reading (always free)
@@ -24,15 +38,9 @@ export const bookSchema = new Schema(
     downloadPrice: Number,
 
     // 👇 content
-    totalChapters: { type: Number, default: 0 },
+    totalChapters: { type: Number, default: 1 },
     estimatedReadingTime: Number,
 
-    // 👇 tutorial
-    hasTutorial: { type: Boolean, default: false },
-    tutorial: [{ type: Schema.Types.ObjectId, ref: "Tutorial" }],
-
-    // 👇 multiple tutorials
-    //tutorials: [{ type: Schema.Types.ObjectId, ref: "Tutorial" }],
 
     // 👇 engagement
     viewsCount: { type: Number, default: 0 },

@@ -1,11 +1,12 @@
 import express, { Request, Response, NextFunction } from "express";
 const app = express();
-import { ApiError, ErrorHandler } from "./lib/utils/apiError";
+import { ApiError } from "./lib/utils/apiError";
 import authRouter from "./features/user/routes/auth.route";
 import cookieParser from "cookie-parser";
 import rateLimit from "express-rate-limit";
 import helmet from "helmet";
 import cors from "cors"
+import { globalErrorHandler } from "./lib/utils/globallError";
 
 app.disable("x-powered-by");
 
@@ -66,7 +67,7 @@ app.use((req: Request, res: Response, next: NextFunction) => {
   );
 });
 
-app.use(ErrorHandler.globalErrorHandler);
+app.use(globalErrorHandler);
 
 export default app;
 

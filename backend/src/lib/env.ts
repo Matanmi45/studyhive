@@ -42,6 +42,9 @@ const envSchema = z.object({
     (val) => val === "strict" || val === "lax" || val === "none",
     { message: "COOKIE_SAME_SITE must be 'strict', 'lax', or 'none'" }
   ),
+  CLOUD_API_NAME: z.string().min(1, "Cloud API name is required"),
+  CLOUD_API_KEY: z.string().min(1, "Cloud API key is required"),
+  CLOUD_API_SECRET: z.string().min(1, "Cloud API secret is required"),
 
 });
 
