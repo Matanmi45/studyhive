@@ -83,13 +83,14 @@ export class MailService {
     subject: string;
     username: string;
     otp: string;
+    expiresIn?: number; // in seconds
   }): Promise<void> {
     const { to, subject, username, otp } = params;
 
     const content = buildOtpTemplate({
       username,
       otp,
-      expiresIn: env.LOGIN_EXPIRES,
+      expiresIn: params.expiresIn?.toString() as string, // default to env value if not provided
     });
 
     await this.sendMail({
@@ -98,7 +99,7 @@ export class MailService {
       content,
       meta: {
         otp,
-        expiresIn: env.LOGIN_EXPIRES,
+        expiresIn: params.expiresIn,
       },
     });
   }

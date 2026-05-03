@@ -15,8 +15,8 @@ export const loginSchema = z.object({
   // twoFactorCode: z.string().optional(),
 });
 
-export const verrificationSchema = z.object({
-  verificationOTP: z.string().min(6),
+export const verificationSchema = z.object({
+  otp: z.string().min(4).max(6),
 });
 
 export const forgetPasswordSchema = z.object({
@@ -29,8 +29,13 @@ export const resetPasswordSchema = z.object({
   newPassword: z.string().min(6),
 });
 
+export const resendEmailVerificationSchema = z.object({
+  id: z.string(),
+});
+
 export type registerType = z.infer<typeof registerSchema>;
 export type loginType = z.infer<typeof loginSchema>
-export type otpType = z.infer<typeof verrificationSchema>
+export type otpType = z.infer<typeof verificationSchema>
 export type forgetPasswordType = z.infer<typeof forgetPasswordSchema>
 export type resetPasswordType = z.infer<typeof resetPasswordSchema>
+export type resendEmailVerificationType = z.infer<typeof resendEmailVerificationSchema>

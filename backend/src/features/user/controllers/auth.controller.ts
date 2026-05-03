@@ -41,18 +41,20 @@ class AuthController {
 
     public async register(req: Request, res: Response) {
 
-        const createdUser = authService.registerHandler(req.body);
+        const createdUser = await authService.registerHandler(req.body);
 
         if (!createdUser) {
             throw new ApiError("Something went wrong while registering a user", 500);
         }
+
+        console.log("Created user:", createdUser);
 
         return res
             .status(201)
             .json(
             new ApiResponse(
                 200,
-                { user: createdUser },
+                createdUser,
                 "User registered successfully and verification email has been sent on your email",
             ),
             );
@@ -61,7 +63,9 @@ class AuthController {
     }
 
     public async verifyEmail(req: Request, res: Response){
+        console.log("calling controller with body:", req.body);
         await authService.verifyEmailHandler(req.body)
+        console.log("verify Email controller called with body:", req.body);
 
         return res.status(200).json(
         new ApiResponse( 200,{ isEmailVerified: true,},"Email is verified",),
@@ -69,7 +73,7 @@ class AuthController {
     }
 
     public async login(req: Request, res: Response) {
-
+        console.log("Login controller called with body:", req.body);
         const {accessToken, refreshToken, loggedInUser, csrfToken} = await authService.loginHandler(req, req.body);
         const isMobile = req.headers["x-client-type"] === "mobile";
 
@@ -106,7 +110,7 @@ class AuthController {
     }
 
     public async resendEmailVerification(req: Request, res: Response){
-        await authService.resendEmailVerificationHandler(req);
+        await authService.resendEmailVerificationHandler(req.body);
 
          return res
                 .status(200)

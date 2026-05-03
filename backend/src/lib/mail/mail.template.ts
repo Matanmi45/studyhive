@@ -31,7 +31,7 @@ export const buildOtpTemplate = ({
         data: [
           {
             "OTP Code": otp,
-            "Expires In": expiresIn,
+            "Expires In": expiresIn + " minutes",
           },
         ],
       },

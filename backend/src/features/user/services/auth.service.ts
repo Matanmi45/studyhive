@@ -1,4 +1,4 @@
-import type { loginType, otpType, registerType, forgetPasswordType, resetPasswordType  } from "../schemas/user.schema";
+import type { loginType, otpType, registerType, forgetPasswordType, resetPasswordType, resendEmailVerificationType  } from "../schemas/user.schema";
 import { User } from "@/features/user/models/user.model";
 import { env } from "@/lib/env";
 import { createCsrfToken, generateAccessAndRefreshTokens, generateCapitalAlphanumericOTP, hashOtp, isAccLocked, registerFailedLoginAttemp } from "@/lib/helpers";
@@ -10,9 +10,6 @@ import jwt from "jsonwebtoken"
 import crypto from "crypto";
 import { getClientIp, getDeviceInfo, isSuspiciousLogin } from "@/lib/utils/jwt";
 import { UserSession } from "../models/usersession.model";
-
-
-
 
 
 class AuthService {
@@ -29,14 +26,14 @@ class AuthService {
         username,
         email: email.toLowerCase(),
         password,
-        role: "student",
+        role: "instructor",
         isEmailVerified: false,
      });
 
     
         const otp: string = generateCapitalAlphanumericOTP(6);
         const hashed = hashOtp(otp);
-        const expiresInMinutes = 10;
+        const expiresInMinutes = 60;
         const tokenExpiry = new Date(Date.now() + expiresInMinutes * 60 * 1000);
 
         user.emailVerificationOtp = hashed;
@@ -51,13 +48,15 @@ class AuthService {
                 subject: "Your Sign Up OTP Code",
                 username: user.username,
                 otp: otp,
+                expiresIn: expiresInMinutes
             }).catch(err => {
             console.error("Email failed:", err);
             });
 
-        const createdUser = await User.findById(user._id).select(
-              "-password -refreshToken -emailVerificationToken -emailVerificationExpiry",
-        );
+       const createdUser = {
+            userId: user._id,
+            isEmailVerified: user.isEmailVerified,
+            }
 
         return createdUser;
   
@@ -65,13 +64,16 @@ class AuthService {
     };
 
     async loginHandler(req: Request, requestBody: loginType){
-       const {email, password, username, isPasswordless} = requestBody;
+       const {email, password, username} = requestBody;
+       console.log("email " + email)
+       console.log("password " + password)
        const user = await User.findOne({
                             $or: [
                                 { username},
                                 { email }
                             ]
                             });
+        console.log("User found for login:", user);                     
        if (!user) {
             throw new ApiError("Invalid Credentials", 400);
         } 
@@ -132,13 +134,19 @@ class AuthService {
     }
 
     async verifyEmailHandler(requestBody: otpType){
-       const { verificationOTP } = requestBody;
+        console.log("calling service with body:", requestBody);
+       const { otp } = requestBody;
 
-         if (!verificationOTP) {
+       console.log("backend otp hashed:", otp);
+
+         if (!otp) {
             throw new ApiError("Email verification token is missing", 400);
         };
+         //console.log("backend otp hashed:", verificationOTP);
 
-        const hashedOTP = hashOtp(verificationOTP);
+        const hashedOTP = hashOtp(otp);
+
+       // console.log("backend otp hashed:", hashedOTP);
 
         const user = await User.findOne({
             emailVerificationOtp: hashedOTP,
@@ -148,12 +156,14 @@ class AuthService {
         if (!user) {
             throw new ApiError("OTP is invalid or expired", 400);
         }
+        console.log("backend email verified for user:", user._id);
 
         user.emailVerificationOtp = undefined;
         user.emailVerificationExpiry = undefined;
 
         user.isEmailVerified = true;
         await user.save({ validateBeforeSave: false });
+        console.log("backend email verified for user:", user._id);
                                         
     }
 
@@ -166,9 +176,9 @@ class AuthService {
             
     }
 
-    async resendEmailVerificationHandler(req: Request,) {
+    async resendEmailVerificationHandler(requestBody: resendEmailVerificationType) {
 
-        const user = await User.findById(req.user?.userId);
+        const user = await User.findById(requestBody.id);
 
         if (!user) {
             throw new ApiError("User does not exist", 400);
@@ -194,6 +204,7 @@ class AuthService {
                 subject: "Your Sign Up OTP Code",
                 username: user.username,
                 otp: otp,
+                expiresIn: expiresInMinutes
             }).catch(err => {
             console.error("Email failed:", err);
             });
@@ -266,7 +277,7 @@ class AuthService {
 
         const otp: string = generateCapitalAlphanumericOTP(8);
         const hashed = hashOtp(otp);
-        const expiresInMinutes = 10;
+        const expiresInMinutes = 60;
         const tokenExpiry = new Date(Date.now() + expiresInMinutes * 60 * 1000);
 
         user.resetPasswordOtp = hashed;
@@ -281,6 +292,7 @@ class AuthService {
                 subject: "Your Password Reset OTP Code",
                 username: user.username,
                 otp: otp,
+                expiresIn: expiresInMinutes
             }).catch(err => {
             console.error("Email failed:", err);
             });

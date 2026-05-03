@@ -33,7 +33,6 @@ export const userSchema = new Schema(
       type: String,
       required: [true, "Password is required"],
       minLength: [8, "Password must be at least 8 characters"],
-      select: false,
     },
     role: {
       type: String,
